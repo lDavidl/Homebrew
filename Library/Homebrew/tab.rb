@@ -16,12 +16,6 @@ class AbstractTab
 
   FILENAME = "INSTALL_RECEIPT.json"
 
-  # Check whether the formula or cask was installed as a dependency.
-  #
-  # @api internal
-  sig { returns(T::Boolean) }
-  attr_accessor :installed_as_dependency
-
   # Check whether the formula or cask was installed on request.
   #
   # @api internal
@@ -41,9 +35,7 @@ class AbstractTab
   # TODO: Update attributes to only accept symbol keys (kwargs style).
   sig { params(attributes: T.any(T::Hash[String, T.untyped], T::Hash[Symbol, T.untyped])).void }
   def initialize(attributes = {})
-    @installed_as_dependency = T.let(false, T::Boolean)
     @installed_on_request = T.let(false, T::Boolean)
-    @installed_as_dependency_present = T.let(false, T::Boolean)
     @installed_on_request_present = T.let(false, T::Boolean)
     @homebrew_version = T.let(nil, T.nilable(String))
     @tabfile = T.let(nil, T.nilable(Pathname))
@@ -56,9 +48,6 @@ class AbstractTab
 
     attributes.each do |key, value|
       case key.to_sym
-      when :installed_as_dependency
-        @installed_as_dependency = value.nil? ? false : value
-        @installed_as_dependency_present = true
       when :installed_on_request
         @installed_on_request = value.nil? ? false : value
         @installed_on_request_present = true
@@ -75,7 +64,6 @@ class AbstractTab
   def self.create(formula_or_cask)
     attributes = {
       "homebrew_version"        => HOMEBREW_VERSION,
-      "installed_as_dependency" => false,
       "installed_on_request"    => false,
       "loaded_from_api"         => formula_or_cask.loaded_from_api?,
       "time"                    => Time.now.to_i,
@@ -120,7 +108,6 @@ class AbstractTab
   def self.empty
     attributes = {
       "homebrew_version"        => HOMEBREW_VERSION,
-      "installed_as_dependency" => false,
       "installed_on_request"    => false,
       "loaded_from_api"         => false,
       "time"                    => nil,
@@ -499,7 +486,6 @@ class Tab < AbstractTab # rubocop:todo Style/OneClassPerFile
       "built_as_bottle"         => built_as_bottle,
       "poured_from_bottle"      => poured_from_bottle,
       "loaded_from_api"         => loaded_from_api,
-      "installed_as_dependency" => installed_as_dependency,
       "installed_on_request"    => installed_on_request,
       "changed_files"           => changed_files&.map(&:to_s),
       "time"                    => time,
@@ -565,6 +551,5 @@ class Tab < AbstractTab # rubocop:todo Style/OneClassPerFile
   sig { returns(T::Boolean) }
   def installed_on_request_present? = @installed_on_request_present
 
-  sig { returns(T::Boolean) }
-  def installed_as_dependency_present? = @installed_as_dependency_present
+
 end

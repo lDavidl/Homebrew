@@ -456,12 +456,10 @@ module Homebrew
         if keg
           tab = keg.tab
           link_keg = keg.linked?
-          installed_as_dependency = tab.installed_as_dependency == true
           installed_on_request = tab.installed_on_request == true
           build_bottle = tab.built_bottle?
         else
           link_keg = nil
-          installed_as_dependency = false
           installed_on_request = true
           build_bottle = false
         end
@@ -476,7 +474,6 @@ module Homebrew
           **{
             options:,
             link_keg:,
-            installed_as_dependency:,
             installed_on_request:,
             build_bottle:,
             force_bottle:,

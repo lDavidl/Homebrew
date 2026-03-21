@@ -30,7 +30,7 @@ module Homebrew
         end
         leaves_list -= casks_runtime_dependencies
         leaves_list.select! { |leaf| installed_on_request?(leaf) } if args.installed_on_request?
-        leaves_list.select! { |leaf| installed_as_dependency?(leaf) } if args.installed_as_dependency?
+        leaves_list.select! { |leaf| !installed_on_request?(leaf) } if args.installed_as_dependency?
 
         leaves_list.map(&:full_name)
                    .sort
@@ -45,8 +45,8 @@ module Homebrew
       end
 
       sig { params(formula: Formula).returns(T::Boolean) }
-      def installed_as_dependency?(formula)
-        formula.any_installed_keg&.tab&.installed_as_dependency == true
+     def installed_on_request?(formula)
+        formula.any_installed_keg&.tab&.installed_on_request == false
       end
     end
   end
